@@ -83,6 +83,11 @@ Always run `--dry-run` first to review what will be removed before performing th
 
 ---
 
+## 👥 Authors & Editors
+
+- **fariz azhari** (spyschools) — Original author
+- **brgjr10** — Editor
+
 ## 📄 License
 
 This project is open source. Contributions and feedback are welcome!
