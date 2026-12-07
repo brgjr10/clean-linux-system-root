@@ -87,7 +87,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 60px;display:flex;justify
   <div>
     <div class="kicker">Debian / Ubuntu / Mint</div>
     <h1><span class="strike">Bloat.</span><br><span class="accent">Gone.</span></h1>
-    <p class="sub">A root-level bash arsenal that scrubs APT caches, old kernels, browser profiles, node_modules, Python bytecode and the ghosts of packages past. Preview first. Nuke after.</p>
+    <p class="sub">A root-level bash arsenal that vacuums journals, scrubs APT caches, removes old kernels, clears browser caches, Go/Node/Python caches, and the ghosts of packages past. Preview first. Nuke after.</p>
     <div class="cta">
       <a class="btn primary" href="#usage">▶ run --dry-run</a>
       <a class="btn" href="https://github.com/brgjr10/clean-linux-system-root" target="_blank">★ view source</a>
@@ -100,7 +100,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 60px;display:flex;justify
 </section>
 
 <div class="stats">
-  <div class="stat"><div class="n" data-target="10">0</div><div class="l">clean modules</div></div>
+  <div class="stat"><div class="n" data-target="14">0</div><div class="l">clean modules</div></div>
   <div class="stat"><div class="n" data-target="1">0</div><div class="l">script file</div></div>
   <div class="stat"><div class="n" data-target="0">0</div><div class="l">leftover bytes</div></div>
   <div class="stat"><div class="n" data-target="100">0</div><div class="l">percent cleaner</div></div>
@@ -109,16 +109,19 @@ footer{border-top:1px solid var(--line);padding:40px 0 60px;display:flex;justify
 <h2 class="section-title" id="features">What it eats</h2>
 <p class="section-sub">Every target the script knows how to vaporize. Run with --dry-run to preview the carnage before committing.</p>
 <div class="features">
-  <div class="feat"><div class="icon">🗂️</div><h3>APT cache</h3><p>Purges downloaded package files sitting in /var/cache/apt/archives.</p></div>
+  <div class="feat"><div class="icon">📋</div><h3>Journal logs</h3><p>Vacuums logs older than 5 days, limits journal to 1GB.</p></div>
+  <div class="feat"><div class="icon">🗂️</div><h3>APT cache</h3><p>Clean, autoclean, autoremove --purge for downloaded packages.</p></div>
   <div class="feat"><div class="icon">🗑️</div><h3>Old configs</h3><p>Removes leftover config from purged packages.</p></div>
-  <div class="feat"><div class="icon">🐧</div><h3>Old kernels</h3><p>Keeps only the kernels you actually boot.</p></div>
-  <div class="feat"><div class="icon">🪣</div><h3>Trash bins</h3><p>Empties every trash directory system-wide.</p></div>
-  <div class="feat"><div class="icon">🌐</div><h3>Browser profiles</h3><p>Wipes Chrome, Firefox, Chromium — bookmarks, passwords, all.</p></div>
-  <div class="feat"><div class="icon">📦</div><h3>node_modules</h3><p>Deletes every node_modules and package-lock.json under $HOME.</p></div>
-  <div class="feat"><div class="icon">⚡</div><h3>Cache & temp</h3><p>~/.cache, Trash, /tmp, /var/tmp — gone.</p></div>
-  <div class="feat"><div class="icon">🔒</div><h3>APT lists & locks</h3><p>Resets package lists and dpkg/apt locks.</p></div>
-  <div class="feat"><div class="icon">💻</div><h3>Shell history</h3><p>Clears ~/.bash_history.</p></div>
+  <div class="feat"><div class="icon">🐧</div><h3>Old kernels</h3><p>Keeps only the kernels you actually boot (via autoremove).</p></div>
+  <div class="feat"><div class="icon">🪣</div><h3>User trash</h3><p>Empties ~/.local/share/Trash for the target user.</p></div>
+  <div class="feat"><div class="icon">🌐</div><h3>Browser caches</h3><p>Wipes Chrome, Firefox, Chromium caches — bookmarks & passwords preserved.</p></div>
+  <div class="feat"><div class="icon">📦</div><h3>Node.js caches</h3><p>Clears npm cache and removes ~/.npm directories.</p></div>
+  <div class="feat"><div class="icon">🐹</div><h3>Go caches</h3><p>go clean -modcache, removes pkg/mod and build cache.</p></div>
   <div class="feat"><div class="icon">🐍</div><h3>Python bytecode</h3><p>Removes __pycache__ folders system-wide.</p></div>
+  <div class="feat"><div class="icon">🐍</div><h3>pip cache</h3><p>Purges pip3 cache for user and root.</p></div>
+  <div class="feat"><div class="icon">⚡</div><h3>Cache & temp</h3><p>~/.cache (7d+), thumbnails, /tmp (1d+), /var/tmp (3d+).</p></div>
+  <div class="feat"><div class="icon">🔒</div><h3>APT locks (safe)</h3><p>Removes apt/dpkg locks only when not in use (fuser check).</p></div>
+  <div class="feat"><div class="icon">📝</div><h3>Old log files</h3><p>Removes .gz and .old rotated logs in /var/log.</p></div>
 </div>
 
 <h2 class="section-title" id="usage">Usage</h2>
@@ -169,15 +172,16 @@ loop();
 
 // terminal typing
 const lines=[
- ['prompt','$ '],['cmd','./clean-linux-system.sh --dry-run'],['out',''],
- ['out','[SCAN] APT cache .............. 1.2 GB reclaimable'],
- ['out','[SCAN] Old kernels ............. 3 found (keeping 5.15.0-91)'],
- ['out','[SCAN] Browser profiles ....... 4 profiles (chrome, firefox)'],
- ['out','[SCAN] node_modules .......... 847 folders'],
- ['out','[SCAN] __pycache__ ............ 1,204 dirs'],
- ['out','[SCAN] ~/.cache ............... 3.4 GB'],
- ['danger','[WARN] destructive mode armed — run without --dry-run to execute'],
- ['ok','[OK] dry-run complete. 8.1 GB would be freed.'],
+  ['prompt','$ '],['cmd','./clean-linux-system.sh --dry-run'],['out',''],
+  ['out','[SCAN] Journal logs ............ vacuum 5d, limit 1G'],
+  ['out','[SCAN] APT cache .............. 1.2 GB reclaimable'],
+  ['out','[SCAN] Old kernels ............. 3 found (keeping current)'],
+  ['out','[SCAN] Browser caches .......... chrome, firefox, chromium'],
+  ['out','[SCAN] Go/Node/Python caches ... modcache, npm, pip, pycache'],
+  ['out','[SCAN] ~/.cache (7d+) .......... 3.4 GB'],
+  ['out','[SCAN] /tmp (1d+), /var/tmp (3d+) ...............'],
+  ['danger','[WARN] destructive mode armed — run without --dry-run to execute'],
+  ['ok','[OK] dry-run complete. 8.1 GB would be freed.'],
 ];
 const term=document.getElementById('term');
 let i=0;
