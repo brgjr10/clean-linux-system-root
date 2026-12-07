@@ -32,7 +32,7 @@ Open a **root terminal** and run the following commands:
 
 ```bash
 # Clone the repository
-git clone https://github.com/spyschools/clean-linux-system-root.git
+git clone https://github.com/brgjr10/clean-linux-system-root.git
 
 # Navigate into the directory
 cd clean-linux-system-root
