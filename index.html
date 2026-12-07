@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clean Linux System — Root Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;500;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090f;--ink:#e9eef7;--dim:#7a8699;--accent:#7CFFB2;--accent2:#5BB8FF;--danger:#FF5A6A;
+  --card:rgba(255,255,255,.04);--line:rgba(255,255,255,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'JetBrains Mono',monospace;overflow-x:hidden}
+body{cursor:none}
+#cursor{position:fixed;width:28px;height:28px;border:1.5px solid var(--accent);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s;mix-blend-mode:difference}
+body:hover #cursor{background:var(--accent)}
+canvas#bg{position:fixed;inset:0;z-index:0}
+main{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:0 28px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:26px 0;position:sticky;top:0;backdrop-filter:blur(10px);z-index:5}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em}
+.logo .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 18px var(--accent)}
+.logo .tag{color:var(--dim);font-weight:400;font-size:.78rem;margin-left:6px}
+.navlinks{display:flex;gap:26px;font-size:.82rem;color:var(--dim)}
+.navlinks a{color:inherit;text-decoration:none;transition:color .2s}
+.navlinks a:hover{color:var(--accent)}
+.hero{padding:120px 0 80px;display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:.78rem;color:var(--accent);letter-spacing:.18em;text-transform:uppercase;margin-bottom:28px}
+.kicker::before{content:"";width:44px;height:1px;background:var(--accent)}
+h1{font-family:'Syne',sans-serif;font-size:clamp(2.8rem,7vw,6.4rem);line-height:.92;letter-spacing:-.04em;font-weight:800}
+h1 .strike{color:transparent;-webkit-text-stroke:1.5px var(--ink)}
+h1 .accent{background:linear-gradient(120deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin-top:28px;color:var(--dim);max-width:520px;line-height:1.7;font-size:1rem}
+.cta{margin-top:40px;display:flex;gap:14px;flex-wrap:wrap}
+.btn{padding:14px 26px;border-radius:999px;font-family:inherit;font-weight:700;font-size:.9rem;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);transition:transform .2s,background .2s,border-color .2s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{transform:translateY(-2px);border-color:var(--accent);background:rgba(124,255,178,.08)}
+.btn.primary{background:var(--accent);color:#07090f;border-color:var(--accent)}
+.btn.primary:hover{background:#a4ffc8}
+.terminal{background:#0c1018;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.6)}
+.terminal .bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:#0a0d14}
+.terminal .bar span{width:11px;height:11px;border-radius:50%}
+.terminal .bar .r{background:#ff5f57}.g{background:#28c840}.y{background:#febc2e}
+.terminal .body{padding:22px 24px;font-size:.86rem;line-height:1.8;min-height:320px}
+.terminal .body .line{opacity:0;animation:fade .4s forwards}
+@keyframes fade{to{opacity:1}}
+.terminal .body .prompt{color:var(--accent)}
+.terminal .body .cmd{color:var(--accent2)}
+.terminal .body .out{color:var(--dim)}
+.terminal .body .danger{color:var(--danger)}
+.terminal .body .ok{color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:40px 0 80px}
+.stat{padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--card);backdrop-filter:blur(6px)}
+.stat .n{font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;background:linear-gradient(120deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .l{color:var(--dim);font-size:.78rem;margin-top:6px;letter-spacing:.06em;text-transform:uppercase}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:100px}
+.feat{padding:28px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:transform .3s,border-color .3s;position:relative;overflow:hidden}
+.feat:hover{transform:translateY(-4px);border-color:var(--accent)}
+.feat .icon{font-size:1.6rem;margin-bottom:14px}
+.feat h3{font-size:1rem;margin-bottom:8px;font-weight:700}
+.feat p{color:var(--dim);font-size:.84rem;line-height:1.6}
+.feat::after{content:"";position:absolute;inset:auto -30% -30% auto;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(124,255,178,.18),transparent 70%);opacity:0;transition:opacity .3s}
+.feat:hover::after{opacity:1}
+.section-title{font-family:'Syne',sans-serif;font-size:2.6rem;font-weight:800;letter-spacing:-.03em;margin-bottom:14px}
+.section-sub{color:var(--dim);max-width:620px;margin-bottom:44px;line-height:1.7}
+.warning{border:1px solid rgba(255,90,106,.3);background:rgba(255,90,106,.06);padding:22px 26px;border-radius:12px;margin-bottom:80px;display:flex;gap:16px;align-items:flex-start}
+.warning .i{font-size:1.4rem}
+.warning b{color:var(--danger)}
+footer{border-top:1px solid var(--line);padding:40px 0 60px;display:flex;justify-content:space-between;color:var(--dim);font-size:.82rem;flex-wrap:wrap;gap:16px}
+@media(max-width:880px){.hero{grid-template-columns:1fr;padding:60px 0}.stats{grid-template-columns:repeat(2,1fr)}.features{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="cursor"></div>
+<canvas id="bg"></canvas>
+<main>
+<nav>
+  <div class="logo"><div class="dot"></div>CLEAN LINUX<span class="tag">// root edition</span></div>
+  <div class="navlinks">
+    <a href="#features">features</a>
+    <a href="#usage">usage</a>
+    <a href="https://github.com/spyschools/clean-linux-system-root" target="_blank">github</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div>
+    <div class="kicker">Debian / Ubuntu / Mint</div>
+    <h1><span class="strike">Bloat.</span><br><span class="accent">Gone.</span></h1>
+    <p class="sub">A root-level bash arsenal that scrubs APT caches, old kernels, browser profiles, node_modules, Python bytecode and the ghosts of packages past. Preview first. Nuke after.</p>
+    <div class="cta">
+      <a class="btn primary" href="#usage">▶ run --dry-run</a>
+      <a class="btn" href="https://github.com/spyschools/clean-linux-system-root" target="_blank">★ view source</a>
+    </div>
+  </div>
+  <div class="terminal">
+    <div class="bar"><span class="r"></span><span class="y"></span><span class="g"></span><span style="margin-left:10px;color:var(--dim);font-size:.75rem">root@linux:~</span></div>
+    <div class="body" id="term"></div>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat"><div class="n" data-target="10">0</div><div class="l">clean modules</div></div>
+  <div class="stat"><div class="n" data-target="1">0</div><div class="l">script file</div></div>
+  <div class="stat"><div class="n" data-target="0">0</div><div class="l">leftover bytes</div></div>
+  <div class="stat"><div class="n" data-target="100">0</div><div class="l">percent cleaner</div></div>
+</div>
+
+<h2 class="section-title" id="features">What it eats</h2>
+<p class="section-sub">Every target the script knows how to vaporize. Run with --dry-run to preview the carnage before committing.</p>
+<div class="features">
+  <div class="feat"><div class="icon">🗂️</div><h3>APT cache</h3><p>Purges downloaded package files sitting in /var/cache/apt/archives.</p></div>
+  <div class="feat"><div class="icon">🗑️</div><h3>Old configs</h3><p>Removes leftover config from purged packages.</p></div>
+  <div class="feat"><div class="icon">🐧</div><h3>Old kernels</h3><p>Keeps only the kernels you actually boot.</p></div>
+  <div class="feat"><div class="icon">🪣</div><h3>Trash bins</h3><p>Empties every trash directory system-wide.</p></div>
+  <div class="feat"><div class="icon">🌐</div><h3>Browser profiles</h3><p>Wipes Chrome, Firefox, Chromium — bookmarks, passwords, all.</p></div>
+  <div class="feat"><div class="icon">📦</div><h3>node_modules</h3><p>Deletes every node_modules and package-lock.json under $HOME.</p></div>
+  <div class="feat"><div class="icon">⚡</div><h3>Cache & temp</h3><p>~/.cache, Trash, /tmp, /var/tmp — gone.</p></div>
+  <div class="feat"><div class="icon">🔒</div><h3>APT lists & locks</h3><p>Resets package lists and dpkg/apt locks.</p></div>
+  <div class="feat"><div class="icon">💻</div><h3>Shell history</h3><p>Clears ~/.bash_history.</p></div>
+  <div class="feat"><div class="icon">🐍</div><h3>Python bytecode</h3><p>Removes __pycache__ folders system-wide.</p></div>
+</div>
+
+<h2 class="section-title" id="usage">Usage</h2>
+<p class="section-sub">Two commands. One of them is safe.</p>
+<div class="terminal" style="max-width:720px">
+  <div class="bar"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+  <div class="body">
+    <div><span class="prompt">$</span> <span class="cmd">./clean-linux-system.sh --dry-run</span></div>
+    <div class="out"># preview — nothing is deleted</div>
+    <div style="margin-top:10px"><span class="prompt">$</span> <span class="cmd">./clean-linux-system.sh</span></div>
+    <div class="out"># full cleanup — root terminal required</div>
+  </div>
+</div>
+
+<div class="warning" style="margin-top:60px">
+  <div class="i">⚠️</div>
+  <div><b>Root version.</b> This script is destructive. Always run <code>--dry-run</code> first. Removing APT locks while apt/dpkg is running can corrupt your package database. Use at your own risk.</div>
+</div>
+
+<footer>
+  <div>© spyschools / fariz azhari · edited by brgjr10 · MIT License</div>
+  <div>built for debian-based systems</div>
+</footer>
+</main>
+
+<script>
+// cursor
+const cur=document.getElementById('cursor');
+document.addEventListener('mousemove',e=>{cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px'});
+
+// starfield
+const c=document.getElementById('bg'),ctx=c.getContext('2d');
+let W,H,stars=[];
+function resize(){W=c.width=innerWidth;H=c.height=innerHeight;stars=[];for(let i=0;i<140;i++)stars.push({x:Math.random()*W,y:Math.random()*H,z:Math.random()*3+0.5,v:Math.random()*.4+.1})}
+resize();addEventListener('resize',resize);
+let mx=0,my=0;addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+function loop(){
+  ctx.fillStyle='rgba(7,9,15,.35)';ctx.fillRect(0,0,W,H);
+  for(const s of stars){
+    s.y+=s.v; if(s.y>H){s.y=0;s.x=Math.random()*W}
+    const px=s.x+mx*s.z*8, py=s.y+my*s.z*8;
+    ctx.fillStyle=`rgba(124,255,178,${.15+s.z*.25})`;
+    ctx.beginPath();ctx.arc(px,py,s.z*.9,0,Math.PI*2);ctx.fill();
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+
+// terminal typing
+const lines=[
+ ['prompt','$ '],['cmd','./clean-linux-system.sh --dry-run'],['out',''],
+ ['out','[SCAN] APT cache .............. 1.2 GB reclaimable'],
+ ['out','[SCAN] Old kernels ............. 3 found (keeping 5.15.0-91)'],
+ ['out','[SCAN] Browser profiles ....... 4 profiles (chrome, firefox)'],
+ ['out','[SCAN] node_modules .......... 847 folders'],
+ ['out','[SCAN] __pycache__ ............ 1,204 dirs'],
+ ['out','[SCAN] ~/.cache ............... 3.4 GB'],
+ ['danger','[WARN] destructive mode armed — run without --dry-run to execute'],
+ ['ok','[OK] dry-run complete. 8.1 GB would be freed.'],
+];
+const term=document.getElementById('term');
+let i=0;
+function typeLine(){
+  if(i>=lines.length) return;
+  const [cls,txt]=lines[i++];
+  const div=document.createElement('div');
+  div.className='line';
+  if(cls==='prompt'){div.innerHTML='<span class="prompt">'+txt+'</span>';term.appendChild(div);setTimeout(typeLine,300);return;}
+  if(cls==='cmd'){div.innerHTML='<span class="cmd">'+txt+'</span>';term.appendChild(div);setTimeout(typeLine,900);return;}
+  div.innerHTML='<span class="'+cls+'">'+txt+'</span>';
+  term.appendChild(div);
+  setTimeout(typeLine,120);
+}
+setTimeout(typeLine,600);
+
+// counters
+const counters=document.querySelectorAll('[data-target]');
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting) return;
+    const el=e.target;const target=+el.dataset.target;let v=0;
+    const step=Math.max(1,Math.ceil(target/40));
+    const t=setInterval(()=>{v=Math.min(target,v+step);el.textContent=v+(target===100?'%':'');if(v>=target)clearInterval(t)},40);
+    obs.unobserve(el);
+  });
+},{threshold:.4});
+counters.forEach(c=>obs.observe(c));
+</script>
+</body>
+</html>
