@@ -11,16 +11,19 @@
 
 ## ✨ Features
 
-- 🗂️ **Clean APT cache** — Free up space used by downloaded package files
+- 📋 **Clean journal logs** — Vacuum logs older than 5 days, limit journal size to 1G
+- 🗂️ **Clean APT cache** — Free up space used by downloaded package files (`apt-get clean`, `autoclean`, `autoremove --purge`)
 - 🗑️ **Remove old config files** — Purge leftover configs from uninstalled packages
-- 🐧 **Remove old kernels** — Keep only the kernels you need
-- 🪣 **Empty every trash** — Wipe all trash directories system-wide
-- 🌐 **Wipe browser profiles** — Deletes browser profiles for Chrome, Firefox, and Chromium, including bookmarks, saved passwords, extensions, and history
-- 📦 **Remove Node.js artifacts** — Deletes all `node_modules` folders and all `package-lock.json` files under your home directory
-- ⚡ **Purge cache & temp directories** — Deletes the entire `~/.cache` folder, Trash, `/tmp`, and `/var/tmp`
-- 🔒 **Reset APT lists & locks** — Deletes APT package lists and APT/dpkg lock files *(Note: Removing locks while `apt` or `dpkg` is running can corrupt your package database)*
-- 💻 **Clear shell history** — Deletes `~/.bash_history`
+- 🐧 **Remove old kernels** — Keep only the kernels you need (via `apt-get autoremove --purge`)
+- 🪣 **Empty user trash** — Wipe `~/.local/share/Trash` for the target user
+- 🌐 **Wipe browser caches** — Deletes cache directories for Chrome, Firefox, and Chromium (bookmarks, passwords, and profiles are **preserved**)
+- 📦 **Remove Node.js caches** — Clears npm cache and removes `~/.npm` directories
+- 🐹 **Clean Go caches** — Removes Go module cache (`go clean -modcache`), `pkg/mod`, and build cache
 - 🐍 **Clean Python bytecode** — Removes `__pycache__` folders system-wide
+- 🐍 **Purge pip cache** — Clears pip3 cache for user and root
+- ⚡ **Purge cache & temp directories** — Removes stale files from `~/.cache` (older than 7 days), thumbnails, `/tmp` (older than 1 day), and `/var/tmp` (older than 3 days)
+- 🔒 **Reset APT locks safely** — Removes APT/dpkg lock files only when not in use (checked via `fuser`)
+- 📝 **Clean old log files** — Removes `.gz` and `.old` rotated logs in `/var/log`
 
 > ⚠️ **This is the Root Version** — Run from the root terminal.
 
